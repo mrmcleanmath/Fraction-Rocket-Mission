@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fraction Rocket Mission</title>
+<style>
+  :root{
+    --bg1:#07102b;--bg2:#18367b;--card:#ffffff;--ink:#17213a;
+    --blue:#1d63ff;--purple:#7b3ff2;--green:#24c46b;--red:#ff4f5f;
+    --yellow:#ffd15c;--orange:#ff8a2a;--muted:#64748b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+  body{
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.2) 0 2px, transparent 3px),
+      radial-gradient(circle at 85% 15%, rgba(255,255,255,.25) 0 2px, transparent 3px),
+      radial-gradient(circle at 76% 74%, rgba(255,255,255,.18) 0 2px, transparent 3px),
+      radial-gradient(circle at 35% 82%, rgba(255,255,255,.15) 0 2px, transparent 3px),
+      linear-gradient(135deg,var(--bg1),var(--bg2));
+    overflow-x:hidden;
+  }
+  .stars:before,.stars:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.75) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.45) 1px,transparent 1.6px);background-size:90px 90px,135px 135px;background-position:0 0,30px 40px;opacity:.55}
+  .wrap{max-width:1220px;margin:0 auto;padding:10px 16px;position:relative;z-index:1}
+  header{text-align:center;color:white;padding:4px 0 8px}
+  h1{margin:0;font-size:clamp(1.7rem,3vw,2.6rem);letter-spacing:.4px;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .subtitle{font-size:.98rem;opacity:.9;margin-top:2px}
+  .panel{background:rgba(255,255,255,.95);border:3px solid rgba(255,255,255,.55);border-radius:24px;box-shadow:0 20px 44px rgba(0,0,0,.26);overflow:hidden}
+  .topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(90deg,#ffffff,#eaf2ff);padding:10px 14px;border-bottom:2px solid #d9e5ff}
+  .score,.modeBox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:900;color:#24304c}
+  .pill{background:#f3f7ff;border:2px solid #d6e3ff;border-radius:999px;padding:8px 12px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.04)}
+  button{border:0;border-radius:14px;padding:10px 14px;font-weight:900;font-size:.95rem;cursor:pointer;color:white;background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 5px 0 rgba(19,35,90,.22),0 10px 18px rgba(0,0,0,.12);transition:.12s transform,.12s filter,.12s box-shadow}
+  button:hover{filter:brightness(1.05)} button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(19,35,90,.22),0 7px 14px rgba(0,0,0,.12)}
+  button.secondary{background:linear-gradient(135deg,#64748b,#334155)} button.good{background:linear-gradient(135deg,#1fbf68,#009a55)} button.orange{background:linear-gradient(135deg,#ff9f2a,#ff5f41)} button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3);transform:none}
+  .modeBtn.active{outline:4px solid var(--yellow);outline-offset:1px}
+  .game{padding:12px;display:grid;gap:10px}
+  .workCard{display:grid;grid-template-columns:minmax(370px,1fr) minmax(380px,1.08fr) 138px;gap:10px;align-items:stretch;background:linear-gradient(135deg,#f7fbff,#fff7de);border:2px solid #dbe8ff;border-radius:20px;padding:12px}
+  .problemBox,.answerBox{background:white;border:2px solid #dbe8ff;border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:center;min-height:222px}
+  .problemTitle,.answerPrompt{font-weight:900;color:#41516f;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;margin-bottom:6px;text-align:center}
+  .problemRow{display:flex;align-items:flex-start;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:900;font-size:clamp(1.45rem,3vw,2.7rem)}
+  .termVisual{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+  .circleModel{width:78px;height:78px;display:grid;place-items:center;position:relative}
+  .answerCircleBox .circleModel{width:74px;height:74px}
+  .circleModel svg{width:100%;height:100%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.13))}
+  .circleModel .slice{cursor:pointer;transition:filter .1s,transform .1s;transform-origin:50% 50%}
+  .circleModel.interactive .slice:hover{filter:brightness(1.08);transform:scale(1.015)}
+  .circleLabel{font-weight:900;font-size:.74rem;color:#475569;text-align:center;line-height:1;margin-top:-2px}
+  .op{color:#5b3af4;align-self:flex-start;margin-top:.38em;line-height:1}
+  .fraction,.mixed{display:inline-flex;align-items:center;gap:.16em;line-height:1}
+  .fracPart{display:inline-grid;grid-template-rows:auto 4px auto;justify-items:center;align-items:center;line-height:.86}
+  .fracBar{width:1.05em;height:4px;background:currentColor;border-radius:6px;margin:.08em 0}
+  .wholeNum{font-size:1.13em;align-self:center;margin-right:.1em;line-height:1}
+  .shipDock{height:100%;min-height:222px;background:linear-gradient(180deg,#e4edff,#fff);border-radius:20px;border:2px solid #cadbff;display:grid;place-items:center;position:relative;overflow:hidden}
+  .shipDock:before{content:"Fuel";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:900;color:#64748b;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;z-index:3}
+  .dockFuel{position:absolute;bottom:0;left:0;width:100%;height:0%;background:linear-gradient(180deg,rgba(36,196,107,.75),rgba(255,209,92,.9));transition:height .5s ease}
+  .rocketIcon{position:relative;font-size:50px;z-index:2;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+  .answerWork{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .answerCircles{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .answerCircleBox{display:grid;gap:2px;justify-items:center}
+  .tapHint{font-weight:800;color:#64748b;text-align:center;font-size:.82rem;margin-bottom:4px}
+  .autoAnswer{font-weight:900;font-size:1.35rem;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-width:118px;background:#f8fbff;border:2px solid #dbe8ff;border-radius:16px;padding:8px}
+  .answerFractionDisplay{display:inline-grid;grid-template-rows:auto 4px auto;justify-items:center;line-height:1}
+  .answerFractionDisplay .bar{width:54px;height:4px;background:#1f2a44;border-radius:5px;margin:3px 0}
+  .answerNumerator{min-width:34px;text-align:center;color:#1d63ff}.answerDenominator{min-width:34px;text-align:center}.autoWhole{color:#1d63ff;margin-right:2px}
+  .answerButtons{display:flex;justify-content:center;gap:8px;margin-top:8px}
+  .lineCard{background:linear-gradient(180deg,#ffffff,#eef6ff);border:2px solid #d8e6ff;border-radius:20px;padding:10px 14px;position:relative;min-height:215px;overflow:hidden}
+  .instruction{font-weight:900;color:#334155;text-align:center;margin-bottom:2px;font-size:.98rem}
+  .numberlineWrap{position:relative;height:135px;margin:0 18px}
+  .numberLine{position:absolute;left:0;right:0;top:72px;height:8px;background:linear-gradient(90deg,#315cc9,#7a49ff);border-radius:999px;box-shadow:0 4px 12px rgba(49,92,201,.25)}
+  .tick{position:absolute;top:57px;width:4px;height:38px;background:#17213a;border-radius:4px;transform:translateX(-50%);cursor:pointer}
+  .tick.major{height:50px;top:51px;width:6px;background:#0f172a}.tickLabel{position:absolute;top:108px;transform:translateX(-50%);font-weight:900;color:#1e293b;font-size:.92rem}.tick:hover{background:var(--orange)}
+  .selectedTick{background:var(--orange)!important;box-shadow:0 0 0 8px rgba(255,138,42,.18)}.targetTick{background:var(--green)!important;box-shadow:0 0 0 9px rgba(36,196,107,.2)}
+  .rocketFlyer{position:absolute;left:0;top:8px;font-size:48px;transform:translateX(-50%);transition:left 1.05s cubic-bezier(.2,.82,.2,1),top .55s ease,transform .6s ease;z-index:5;filter:drop-shadow(0 7px 5px rgba(0,0,0,.22));pointer-events:none}
+  .rocketFlyer.flying{transform:translateX(-50%) rotate(25deg)}.rocketFlyer.landed{top:18px;transform:translateX(-50%) rotate(0deg)}.rocketFlyer.crash{top:84px;transform:translateX(-50%) rotate(120deg);filter:drop-shadow(0 5px 4px rgba(0,0,0,.28)) grayscale(.2)}
+  .flame{position:absolute;left:50%;top:57px;width:16px;height:28px;background:linear-gradient(#ffd15c,#ff5f41);border-radius:50% 50% 60% 60%;transform:translateX(-50%);opacity:0;z-index:4;animation:flicker .15s infinite alternate;pointer-events:none}.flame.on{opacity:1}@keyframes flicker{from{height:20px;opacity:.65}to{height:33px;opacity:1}}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .bottomRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .feedback,.explain{border-radius:16px;padding:10px;text-align:center;font-weight:900;background:#f8fbff;border:2px dashed #c9d8ff;color:#34425f;min-height:54px;display:flex;align-items:center;justify-content:center;line-height:1.25}
+  .feedback{font-size:1.08rem}.explain{font-size:.95rem;color:#475569}.feedback.correct{background:#eafff2;border-color:#8be6b3;color:#087a43}.feedback.wrong{background:#fff0f1;border-color:#ffadb6;color:#a91625}.feedback.short{background:#fff8df;border-color:#ffd15c;color:#8a5a00}
+  .hidden{display:none!important}.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}.piece{position:absolute;font-size:22px;animation:fall 1.2s ease-out forwards}@keyframes fall{0%{transform:translateY(-30px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(420deg);opacity:0}}
+  @media(max-width:950px){.workCard{grid-template-columns:1fr}.shipDock{min-height:80px;height:80px}.answerWork{grid-template-columns:1fr}.bottomRow{grid-template-columns:1fr}.wrap{padding:8px}.circleModel{width:70px;height:70px}.answerCircleBox .circleModel{width:68px;height:68px}.problemBox,.answerBox{min-height:auto}.numberlineWrap{margin:0 8px}.tickLabel{font-size:.82rem}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+<header>
+  <h1>Fraction Rocket Mission</h1>
+  <div class="subtitle">Solve, build the fuel, launch, and land on the number line.</div>
+</header>
+<section class="panel">
+  <div class="topbar">
+    <div class="modeBox">
+      <span>Mission type:</span>
+      <button class="modeBtn active" id="properBtn">Proper Fractions</button>
+      <button class="modeBtn secondary" id="mixedBtn">Mixed Fractions</button>
+    </div>
+    <div class="score">
+      <div class="pill">Stars: <span id="stars">0</span></div>
+      <div class="pill">Streak: <span id="streak">0</span></div>
+    </div>
+  </div>
+  <div class="game">
+    <div class="workCard">
+      <div class="problemBox">
+        <div class="problemTitle">Solve to fuel the rocket</div>
+        <div class="problemRow" id="problemRow"></div>
+      </div>
+      <div class="answerBox" id="answerArea">
+        <div class="answerPrompt">Build the answer with circles</div>
+        <div class="tapHint" id="tapHint">Click slices. Click again to undo.</div>
+        <div class="answerWork">
+          <div class="answerCircles" id="answerCircles"></div>
+          <div class="autoAnswer" id="autoAnswer"></div>
+        </div>
+        <div class="answerButtons"><button class="good" id="fuelBtn">Fuel Rocket</button></div>
+      </div>
+      <div class="shipDock">
+        <div class="dockFuel" id="dockFuel"></div>
+        <div class="rocketIcon">🚀</div>
+      </div>
+    </div>
+    <div class="lineCard">
+      <div class="instruction" id="lineInstruction">First solve the problem to fuel your rocket.</div>
+      <div class="numberlineWrap" id="numberlineWrap">
+        <div class="numberLine"></div>
+        <div class="rocketFlyer" id="rocketFlyer">🚀</div>
+        <div class="flame" id="flame"></div>
+      </div>
+      <div class="actions">
+        <button class="orange" id="submitBtn" disabled>Submit Landing</button>
+        <button class="secondary hidden" id="nextBtn">Next Mission</button>
+      </div>
+    </div>
+    <div class="bottomRow">
+      <div class="feedback" id="feedback">Solve the problem first. Then choose where the rocket should land.</div>
+      <div class="explain" id="explain">The circles help you see the fraction before you launch.</div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+(function(){
+  const denominators=[2,3,4,5,6,7,8,9];
+  let mode='proper';
+  let denomCounts=Object.fromEntries(denominators.map(d=>[d,0]));
+  let stars=0,streak=0,current=null,selectedUnits=null,fueled=false,landed=false,currentFuelPct=0;
+  let answerSlices=[];
+  const el=id=>document.getElementById(id);
+  const problemRow=el('problemRow'),answerCircles=el('answerCircles'),autoAnswer=el('autoAnswer');
+  const feedback=el('feedback'),explain=el('explain'),numberlineWrap=el('numberlineWrap');
+  const rocketFlyer=el('rocketFlyer'),flame=el('flame'),submitBtn=el('submitBtn'),nextBtn=el('nextBtn'),fuelBtn=el('fuelBtn'),dockFuel=el('dockFuel');
+  function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+  function pickDenom(){const min=Math.min(...denominators.map(d=>denomCounts[d]));const choices=denominators.filter(d=>denomCounts[d]===min);const d=choices[Math.floor(Math.random()*choices.length)];denomCounts[d]++;return d;}
+  function makeFractionHTML(whole,num,den){
+    if(whole&&whole>0){return `<span class="mixed"><span class="wholeNum">${whole}</span><span class="fracPart"><span>${num}</span><span class="fracBar"></span><span>${den}</span></span></span>`;}
+    return `<span class="fraction"><span class="fracPart"><span>${num}</span><span class="fracBar"></span><span>${den}</span></span></span>`;
+  }
+  function formatValue(units,den){const w=Math.floor(units/den),n=units%den;if(w===0)return makeFractionHTML(0,n,den);if(n===0)return `<span>${w}</span>`;return makeFractionHTML(w,n,den);}
+  function plainValue(units,den){const w=Math.floor(units/den),n=units%den;if(w===0)return `${n}/${den}`;if(n===0)return `${w}`;return `${w} ${n}/${den}`;}
+  function generateProper(){const den=pickDenom();const op=Math.random()<.55?'+':'-';let a,b,result;if(op==='+'){a=randInt(1,den-2);b=randInt(1,den-a-1);result=a+b;}else{a=randInt(2,den-1);b=randInt(1,a-1);result=a-b;}return{den,op,aUnits:a,bUnits:b,resultUnits:result,maxWhole:1};}
+  function generateMixed(){
+    const den=pickDenom();
+    // For mixed numbers, keep the fractional part simple for a 4th-grade level:
+    // addition never makes another whole, and subtraction never requires borrowing
+    // or leaves a whole-number-only answer.
+    let op = Math.random()<.55?'+':'-';
+    if(den===2) op='+'; // subtraction with halves would often create a whole-number-only answer
+
+    let wholeA, fracA, b, a, result;
+
+    if(op==='+'){
+      wholeA=randInt(1,3);
+      fracA=randInt(1,den-2);
+      b=randInt(1,den-fracA-1); // guarantees fracA + b < den
+      a=wholeA*den+fracA;
+      result=a+b;
+    }else{
+      wholeA=randInt(1,4);
+      fracA=randInt(2,den-1);
+      b=randInt(1,fracA-1); // guarantees fracA - b > 0
+      a=wholeA*den+fracA;
+      result=a-b;
+    }
+
+    const maxWhole=Math.max(2,Math.ceil(result/den));
+    return{den,op,aUnits:a,bUnits:b,resultUnits:result,maxWhole};
+  }
+  function circleShell(id){return `<div class="circleModel" id="${id}"></div>`;}
+  function renderProblem(){const c=current;problemRow.innerHTML=`
+    <span class="termVisual">${formatValue(c.aUnits,c.den)}${circleShell('circleA')}</span>
+    <span class="op">${c.op}</span>
+    <span class="termVisual">${formatValue(c.bUnits,c.den)}${circleShell('circleB')}</span>
+    <span class="op">=</span><span class="op">?</span>`;
+    drawStaticCircle(el('circleA'),c.den,c.aUnits%c.den);drawStaticCircle(el('circleB'),c.den,c.bUnits%c.den);
+  }
+  function renderAnswerBuilder(){
+    const circleCount=mode==='proper'?1:current.maxWhole;
+    answerSlices=Array.from({length:circleCount},()=>new Set());
+    answerCircles.innerHTML='';
+    for(let i=0;i<circleCount;i++){
+      const box=document.createElement('div');box.className='answerCircleBox';box.innerHTML=`<div class="circleModel interactive" id="answerCircle${i}"></div><span class="circleLabel">${i+1}</span>`;answerCircles.appendChild(box);
+      drawInteractiveCircle(el(`answerCircle${i}`),current.den,i);
+    }
+    updateAutoAnswer();
+  }
+  function updateAutoAnswer(){
+    const units=answerSlices.reduce((sum,set)=>sum+set.size,0),den=current.den,w=Math.floor(units/den),n=units%den;
+    if(mode==='proper'){
+      autoAnswer.innerHTML=`<span class="answerFractionDisplay"><span class="answerNumerator">${units}</span><span class="bar"></span><span class="answerDenominator">${den}</span></span>`;
+    }else if(n===0){
+      autoAnswer.innerHTML=`<span class="autoWhole">${w}</span>`;
+    }else{
+      autoAnswer.innerHTML=`<span class="autoWhole">${w>0?w:''}</span><span class="answerFractionDisplay"><span class="answerNumerator">${n}</span><span class="bar"></span><span class="answerDenominator">${den}</span></span>`;
+    }
+  }
+  function readAnswerUnits(){return answerSlices.reduce((sum,set)=>sum+set.size,0);}
+  function answerMatches(){return readAnswerUnits()===current.resultUnits;}
+  function drawStaticCircle(container,den,shadedCount){drawCircle(container,den,new Set(Array.from({length:shadedCount},(_,i)=>i)),null);}
+  function drawInteractiveCircle(container,den,circleIndex){drawCircle(container,den,answerSlices[circleIndex],idx=>{if(answerSlices[circleIndex].has(idx))answerSlices[circleIndex].delete(idx);else answerSlices[circleIndex].add(idx);drawInteractiveCircle(container,den,circleIndex);updateAutoAnswer();});}
+  function drawCircle(container,den,shaded,onClick){if(!container)return;const cx=60,cy=60,r=53;let svg=`<svg viewBox="0 0 120 120" aria-label="fraction circle divided into ${den} parts">`;for(let i=0;i<den;i++){const start=-90+i*360/den,end=-90+(i+1)*360/den;svg+=`<path class="slice" data-slice="${i}" d="${slicePath(cx,cy,r,start,end)}" fill="${shaded.has(i)?'#2fd176':'#f4f7ff'}" stroke="#26324d" stroke-width="2"></path>`;}svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#26324d" stroke-width="3"></circle></svg>`;container.innerHTML=svg;if(onClick){container.querySelectorAll('.slice').forEach(slice=>{slice.onclick=(e)=>{e.preventDefault();e.stopPropagation();onClick(parseInt(slice.dataset.slice,10));};});}}
+  function polar(cx,cy,r,angle){const rad=angle*Math.PI/180;return{x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)};}
+  function slicePath(cx,cy,r,start,end){const s=polar(cx,cy,r,start),e=polar(cx,cy,r,end),large=end-start>180?1:0;return`M ${cx} ${cy} L ${s.x.toFixed(3)} ${s.y.toFixed(3)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(3)} ${e.y.toFixed(3)} Z`;}
+  function buildNumberLine(){numberlineWrap.querySelectorAll('.tick,.tickLabel').forEach(n=>n.remove());const den=current.den,totalUnits=current.maxWhole*den;for(let u=0;u<=totalUnits;u++){const pct=(u/totalUnits)*100;const tick=document.createElement('div');tick.className='tick'+(u%den===0?' major':'');tick.style.left=pct+'%';tick.dataset.units=u;tick.addEventListener('click',()=>chooseTick(u));numberlineWrap.appendChild(tick);if(u%den===0){const lab=document.createElement('div');lab.className='tickLabel';lab.style.left=pct+'%';lab.textContent=u/den;numberlineWrap.appendChild(lab);}}rocketFlyer.style.left='0%';rocketFlyer.className='rocketFlyer';flame.style.left='0%';flame.className='flame';}
+  function chooseTick(units){if(!fueled||landed)return;selectedUnits=units;numberlineWrap.querySelectorAll('.tick').forEach(t=>t.classList.remove('selectedTick'));const tick=numberlineWrap.querySelector(`.tick[data-units="${units}"]`);if(tick)tick.classList.add('selectedTick');depleteFuelForTrip(units);flyRocket(units,false);landed=true;submitBtn.disabled=false;el('lineInstruction').textContent='The rocket has landed. Press Submit Landing.';}
+  function depleteFuelForTrip(units){const remainingUnits=Math.max(0,current.resultUnits-units);const remainingPct=current.resultUnits>0?currentFuelPct*(remainingUnits/current.resultUnits):0;dockFuel.style.transition='height 1.05s linear';requestAnimationFrame(()=>{dockFuel.style.height=remainingPct+'%';});}
+  function flyRocket(units,crashPreview){const pct=(units/(current.maxWhole*current.den))*100;flame.style.left=pct+'%';flame.classList.add('on');rocketFlyer.className='rocketFlyer flying';requestAnimationFrame(()=>{rocketFlyer.style.left=pct+'%';});setTimeout(()=>{flame.classList.remove('on');rocketFlyer.className=crashPreview?'rocketFlyer crash':'rocketFlyer landed';},1050);}
+  function setFeedback(text,type){feedback.className='feedback'+(type?' '+type:'');feedback.innerHTML=text;}
+  function fuelRocket(){if(!answerMatches()){streak=0;updateScore();setFeedback('Not quite. Try building the answer circles again.','wrong');explain.innerHTML=`Use the pictures and count the shaded slices: ${plainValue(current.aUnits,current.den)} ${current.op} ${plainValue(current.bUnits,current.den)}.`;return;}fueled=true;currentFuelPct=Math.min(100,Math.max(18,(current.resultUnits/(current.maxWhole*current.den))*100));dockFuel.style.transition='height .5s ease';dockFuel.style.height=currentFuelPct+'%';setFeedback(`Correct! The rocket now has ${plainValue(current.resultUnits,current.den)} tank of fuel.`,'correct');explain.innerHTML=`Now click where ${plainValue(current.resultUnits,current.den)} belongs on the number line.`;el('lineInstruction').textContent='Click a tick mark to launch the rocket.';fuelBtn.disabled=true;submitBtn.disabled=true;}
+  function submitLanding(){if(selectedUnits===null)return;const correct=current.resultUnits;numberlineWrap.querySelectorAll('.tick').forEach(t=>t.classList.remove('targetTick'));const target=numberlineWrap.querySelector(`.tick[data-units="${correct}"]`);if(target)target.classList.add('targetTick');if(selectedUnits===correct){stars++;streak++;updateScore();setFeedback(`Perfect landing! The rocket landed at ${plainValue(correct,current.den)}.`,'correct');explain.innerHTML=`The answer is ${plainValue(correct,current.den)}, so the rocket had exactly enough fuel.`;burstConfetti();nextBtn.classList.remove('hidden');submitBtn.disabled=true;}else if(selectedUnits>correct){streak=0;updateScore();rocketFlyer.className='rocketFlyer crash';setFeedback('Oh no! The rocket went too far and ran out of fuel.','wrong');explain.innerHTML=`The answer was ${plainValue(correct,current.den)}. You landed past it, so the rocket did not have enough fuel.`;nextBtn.classList.remove('hidden');submitBtn.disabled=true;}else{streak=0;updateScore();setFeedback('Close, but the rocket stopped too early. It still had fuel left.','short');explain.innerHTML=`The answer was ${plainValue(correct,current.den)}. You landed before it, so the rocket still had more distance it could travel.`;nextBtn.classList.remove('hidden');submitBtn.disabled=true;}}
+  function updateScore(){el('stars').textContent=stars;el('streak').textContent=streak;}
+  function burstConfetti(){const box=el('confetti'),icons=['⭐','✨','🚀','🌟','💫'];for(let i=0;i<24;i++){const p=document.createElement('div');p.className='piece';p.textContent=icons[Math.floor(Math.random()*icons.length)];p.style.left=Math.random()*100+'vw';p.style.animationDelay=Math.random()*0.2+'s';box.appendChild(p);setTimeout(()=>p.remove(),1500);}}
+  function newMission(){current=mode==='proper'?generateProper():generateMixed();selectedUnits=null;fueled=false;landed=false;currentFuelPct=0;dockFuel.style.transition='height .5s ease';dockFuel.style.height='0%';nextBtn.classList.add('hidden');submitBtn.disabled=true;fuelBtn.disabled=false;renderProblem();renderAnswerBuilder();buildNumberLine();setFeedback('Solve the problem first. Then choose where the rocket should land.','');explain.innerHTML='The circles help you see the fraction before you launch.';el('lineInstruction').textContent='First solve the problem to fuel your rocket.';}
+  el('properBtn').addEventListener('click',()=>{mode='proper';el('properBtn').className='modeBtn active';el('mixedBtn').className='modeBtn secondary';newMission();});
+  el('mixedBtn').addEventListener('click',()=>{mode='mixed';el('mixedBtn').className='modeBtn active';el('properBtn').className='modeBtn secondary';newMission();});
+  fuelBtn.addEventListener('click',fuelRocket);submitBtn.addEventListener('click',submitLanding);nextBtn.addEventListener('click',newMission);document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!nextBtn.classList.contains('hidden'))newMission();});newMission();
+})();
+</script>
+</body>
+</html>
